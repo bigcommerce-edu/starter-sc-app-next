@@ -1,3 +1,41 @@
-// TODO: Implement CustomerListView
-//  - Parse the querystring for filter values
-//  - Pass the filters to the CustomerTable component
+import { cacheLife, cacheTag } from "next/cache";
+import { cacheProfile, CACHE_PROFILE_STANDARD } from "@/lib/cache/cache-profiles";
+import { Panel } from "@bigcommerce/big-design";
+import { CustomerTable } from "@/components/gift-certs-manager/customers/list/customer-table";
+import { fetchChannels } from "@/lib/gift-certs-manager/channels/channels-api";
+import { customerTag, CUSTOMERS_LIST_TAG } from "@/lib/gift-certs-manager/customers/cache-tags";
+import { decorateCustomersWithChannels } from "@/lib/gift-certs-manager/customers/decorate-with-channels";
+import { fetchCustomers } from "@/lib/gift-certs-manager/customers/customers-api";
+import { parseCustomersQuery } from "@/lib/gift-certs-manager/customers/query";
+
+// No ControlPanelLink yet — that stays a stub until the cp-links
+// enhancement.
+export async function CustomerListView({
+  searchParams,
+  storeHash,
+}: {
+  searchParams: Record<string, string | string[] | undefined>;
+  storeHash: string | undefined;
+}) {
+  "use cache: remote";
+  cacheLife(cacheProfile(CACHE_PROFILE_STANDARD));
+  cacheTag(CUSTOMERS_LIST_TAG);
+
+  const query = parseCustomersQuery(searchParams);
+  const [{ items, totalItems }, { items: channels }] = await Promise.all([
+    fetchCustomers(query, storeHash),
+    fetchChannels(storeHash),
+  ]);
+
+  for (const item of items) {
+    cacheTag(customerTag(item.id));
+  }
+
+  const decoratedItems = await decorateCustomersWithChannels(items, storeHash, channels);
+
+  return (
+    <Panel header="Customers">
+      <CustomerTable customers={decoratedItems} totalItems={totalItems} query={query} storeHash={storeHash} />
+    </Panel>
+  );
+}

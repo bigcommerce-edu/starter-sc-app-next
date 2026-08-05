@@ -4,6 +4,6 @@
 export default function HomePage({
   params,
   searchParams,
-}: PageProps<"/store/[storeHash]">) {
+}: PageProps<"/store/[storeHash]"> | PageProps<"/">) {
   return <p>Welcome to the Gift Certificates Manager.</p>;
 }

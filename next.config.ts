@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
   // default. This app starts with both turned off.
   cacheComponents: false,
   partialPrefetching: false,
+  // TODO: Add compiler.styledComponents: true
+  //  - Needed so styled-components' displayName/id transform runs, avoiding a
+  //    hydration mismatch between server and client class names
   experimental: {
     // Likewise stops `next dev` from writing its upgrade-reminder block into
     // AGENTS.md (it defaults to "security").

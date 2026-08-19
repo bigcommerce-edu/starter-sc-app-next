@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
   // default. This app starts with both turned off.
   cacheComponents: false,
   partialPrefetching: false,
+  // TODO: Add turbopack.resolveAlias
+  //  - Swap @/lib/credentials-store/postgres-driver-loader for
+  //    postgres-driver-loader.unavailable whenever CREDENTIALS_STORE_DRIVER
+  //    isn't "POSTGRES", keeping pg out of builds that would never select it
   // Without this, Next's SWC compiler doesn't apply styled-components'
   // displayNameAndId transform, so every styled(...) component (AppLink,
   // ControlPanelLink, etc.) gets its class name generated purely at

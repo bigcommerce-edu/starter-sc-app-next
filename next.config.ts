@@ -37,7 +37,8 @@ function buildCredentialsDriverAliases(): Record<string, string> {
 }
 
 const nextConfig: NextConfig = {
-  // Stop `next dev` from writing its agent rules into AGENTS.md.
+  // Stop `next dev` from writing its agent rules into AGENTS.md. The original
+  // rules are kept in AGENTS-Next.md instead.
   agentRules: false,
   // Cache Components (PPR). The lifetime profiles each `use cache` boundary
   // selects, and the CACHE_ENABLED switch that turns caching on and off, live

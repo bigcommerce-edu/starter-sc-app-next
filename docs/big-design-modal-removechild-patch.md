@@ -21,8 +21,9 @@ customers list all mount one.
 
 ## Root cause
 
-`@bigcommerce/big-design@5.0.0`'s `Modal` component (`dist/{es,cjs}/components/Modal/Modal.js`)
-manages its portal container manually, outside React's own subtree:
+`@bigcommerce/big-design`'s `Modal` component (`dist/{es,cjs}/components/Modal/Modal.js`),
+from 5.0.0 through at least 5.1.0, manages its portal container manually,
+outside React's own subtree:
 
 ```js
 useEffect(() => {

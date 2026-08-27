@@ -3,8 +3,9 @@ import { getDataMode, resolveApiToken } from "@/lib/bc-api-client/resolve-store-
 import { getCredentialsStore } from "@/lib/credentials-store/get-credentials-store";
 import { readSession, removeSessionStore } from "@/lib/session/session-cookie";
 
-// Not memoized per request yet — the caching enhancement wraps this in
-// cache().
+// TODO: memoize this per request with cache()
+//  - keyed on (storeHash, userId) since this check is inherently
+//    session-specific
 function isStoreUserLinked(storeHash: string, userId: number): Promise<boolean> {
   return getCredentialsStore().isStoreUserLinked(storeHash, userId);
 }
@@ -39,6 +40,10 @@ export async function isAuthorizedForStore(storeHash: string | undefined): Promi
   // Next's build-time prerender only discovers the dynamic dependency
   // (cookies(), via readSession() below) if it happens to take the
   // MULTITENANT branch.
+  //
+  // TODO: Replace connection() with io() from next/cache
+  //  - Under Cache Components, io() also suspends during prerendering, so
+  //    this render path stays dynamic
   await connection();
 
   if (getDataMode() !== "MULTITENANT") {

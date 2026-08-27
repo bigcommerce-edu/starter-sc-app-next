@@ -39,6 +39,10 @@ function buildCredentialsDriverAliases(): Record<string, string> {
 const nextConfig: NextConfig = {
   // Stop `next dev` from writing its agent rules into AGENTS.md.
   agentRules: false,
+  // TODO: Enable Cache Components and Partial Prefetching
+  //  - cacheComponents: true
+  //  - partialPrefetching: true
+  //  - Add CACHE_ENABLED to .env.example
   // create-next-app turns Cache Components and Partial Prefetching on by
   // default. This app starts with both turned off.
   cacheComponents: false,

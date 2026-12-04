@@ -51,6 +51,11 @@ const CACHE_DISABLED_PROFILE: CacheLifetimeProfile = { revalidate: 0, stale: 0, 
 
 
 // ======= Fetch caching implementation =======
+// DEPRECATED: caching a fetch under a profile and tags exists for the cache
+// swap, which is deprecated and likely to be removed in a future version (see
+// docs/CACHE-IMPLEMENTATION-SWAP.md). CACHE_PROFILE_NONE is not deprecated:
+// both implementations use it for reads that must never be cached.
+//
 // Marks a response as cacheable under the given tags and lifetime, or — with
 // CACHE_PROFILE_NONE — explicitly not cacheable at all.
 export interface CacheOptions {

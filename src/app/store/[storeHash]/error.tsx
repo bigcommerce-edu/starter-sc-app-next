@@ -9,6 +9,6 @@ import { ErrorFallback } from "@/components/layout/error-fallback";
 // client build. This doesn't lose the nav/shell chrome, though — the parent
 // layout.tsx that renders AppShell stays mounted above this boundary and is
 // unaffected by a child error.
-export default function StoreError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <ErrorFallback onRetry={reset} />;
+export default function StoreError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  return <ErrorFallback onRetry={() => retry()} />;
 }

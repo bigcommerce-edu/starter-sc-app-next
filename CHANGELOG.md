@@ -1,5 +1,63 @@
 # Changelog
 
+## 1.3.0
+
+_Based on Next.js 16.5.0_
+
+### Summary
+
+Upgrades the base framework to Next.js 16.5.0 and upgrades the
+project's other dependencies to their latest versions. With the newer
+OpenNext adapter, the Cloudflare scaffold no longer has to switch the app to
+fetch-level caching or rename `proxy.ts`. Some app code now follows
+conventions introduced in Next.js 16.3–16.5. 
+
+### Changed
+
+- **Framework**: Upgrade Next.js to 16.5.0. The root commit keeps
+  `create-next-app`'s defaults, including Cache Components, Partial
+  Prefetching, and its default `AGENTS.md`. The next commit turns Cache
+  Components and Partial Prefetching off and stops `next dev` from
+  rewriting `AGENTS.md`.
+- **Lab steps**: The Cloudflare enhancement no longer swaps the app to
+  fetch-level caching or renames `proxy.ts`. The caching enhancement now
+  also enables Partial Prefetching, switches `isAuthorizedForStore` to
+  `io()`, and opts the `(root)` dev pages out of instant-navigation
+  validation.
+- **pnpm**: `packageManager` pnpm@11.28.12.
+- **Dependencies**: `jose` 6.2.19, `zod` 4.6.7, `pg` 8.23.1, `@types/pg` 8.23.1, 
+`node-pg-migrate` 9.0.1, and `@types/node` resolved 24.19.4.
+- **BigDesign (Lab 1, step 1)**: `@bigcommerce/big-design` 5.1.0 and
+  `styled-components` 6.7.0. 
+- **Cloudflare**: `@opennextjs/cloudflare` 1.20.20 and `wrangler`
+  `^4.171.0`.
+- **Cloudflare scaffold**: `pnpm scaffold cloudflare` no longer runs the
+  cache swap, sets `cacheComponents: false`, or renames `src/proxy.ts` to
+  `src/middleware.ts`. 
+- **Partial Prefetching**: `next.config.ts` sets `partialPrefetching: true`.
+- **Instant-navigation validation**: the `(root)` dev pages export
+  `instant = false`. 
+- **Error boundaries**: `global-error.tsx`, `(root)/error.tsx`, and
+  `store/[storeHash]/error.tsx` use `retry` instead of `reset`. 
+- **`io()`**: `isAuthorizedForStore` calls `io()` from `next/cache` instead
+  of `connection()`, as Next.js 16.3+ recommends.
+- **Route page types**: the route pages use Next's generated
+  `PageProps<route>` instead of hand-written `Promise<Record<...>>` types. 
+- **Next.js agent files**: `next dev` in Next.js 16.5 writes its own agent
+  rules and upgrade reminders into `AGENTS.md`. `next.config.ts` turns that
+  off (`agentRules: false` and `experimental.agentUpgrade: false`). The
+  original Next.js blocks are kept in the new `AGENTS-Next.md`, and
+  `AGENTS.md` points to it.
+
+### Deprecated
+
+- **The cache swap** (Cache Components → fetch-level caching) is deprecated
+  and likely to be removed in a future version. That covers
+  `scripts/cache-swap/` (the swap script and its manifest), the
+  `@cache-components-only` markers, fetch-level caching under a profile and
+  tags through the REST client's `cache` option, and the `scaffold-hosting`
+  skill's `cache-swap` profile. 
+
 ## 1.2.3
 
 _Based on Next.js 16.2.9_

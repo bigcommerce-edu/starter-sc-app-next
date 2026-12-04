@@ -1,6 +1,6 @@
 # Lab Tutorial: BigCommerce Single-Click App Starter
 
-> **Based on version 1.2.3** 
+> **Based on version 1.3.0** 
 
 This document lists the lab exercises and their step-by-step diffs. Each
 main-lab step links to a comparison between the step's `*-pre` (TODO
@@ -207,6 +207,10 @@ unless something opted in. See the caching section of
 Cache Components can't run on every hosting target. This enhancement adds a
 script that converts the app to fetch-level caching instead.
 
+> [!WARNING]
+> The cache swap is **deprecated** and likely to be removed in a future
+> version. Both hosting targets this app scaffolds now run Cache Components.
+
 [Completed state](https://github.com/bigcommerce-edu/starter-sc-app-next/tree/cache-swap-post)
 
 [Full diff](https://github.com/bigcommerce-edu/starter-sc-app-next/compare/cache-swap-pre...cache-swap-post?diff=split)
@@ -254,8 +258,7 @@ carries no Vercel-specific configuration until a developer opts in.
 
 Builds the Cloudflare Workers deployment directly into the app: a D1-backed
 credentials store driver, the OpenNext adapter and Wrangler configuration,
-the deployment scripts, and the swap to fetch-level caching that Workers
-requires.
+and the deployment scripts.
 
 [Completed state](https://github.com/bigcommerce-edu/starter-sc-app-next/tree/cloudflare-post)
 

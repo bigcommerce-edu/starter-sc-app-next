@@ -13,7 +13,10 @@ can go stale without any error until someone runs a scaffold:
 * **The cache swap** (`scripts/cache-swap/swap-to-fetch-caching.mjs` and its
   manifest, `scripts/cache-swap/fetch-cache-manifest.json`) rewrites
   Cache Components code into fetch-level caching by matching text in the
-  source.
+  source. It's **deprecated** and likely to be removed in a future version,
+  and no hosting scaffold runs it anymore. Until it's removed, keep
+  suggesting the updates that keep it working, and mention that it's
+  deprecated when you do.
 * **The `scaffold-hosting` skill** (`.agents/skills/scaffold-hosting/`) checks
   a tree before and after a scaffold. Its scripts copy the swap's rules and
   each scaffold's expected results by hand, rather than importing them.
@@ -169,9 +172,9 @@ the code change, if neither was asked for), tell the user briefly:
 1. What in the change affects the tooling, naming the file and the
    assumption it breaks.
 2. What you'd update, file by file, in a sentence each.
-3. What happens if they leave it, e.g. "the Cloudflare scaffold would fail
-   partway through the swap" or "the preflight would stop reporting this
-   case."
+3. What happens if they leave it, e.g. "the cache swap would fail
+   partway through, leaving the tree half-swapped" or "the preflight
+   would stop reporting this case."
 
 Then ask with `AskUserQuestion` whether to make the updates now, make them
 in a separate commit, or skip them. If they're committing, offer to commit

@@ -4,6 +4,13 @@ A tutorial-shaped progressive history that teaches how to build a
 BigCommerce single-click installable app on Next.js, using a gift
 certificates manager as the worked example feature.
 
+## Next.js Agent Rules
+
+Read [`AGENTS-Next.md`](AGENTS-Next.md) for the original Next.js agent rules.
+`next dev` would normally write them into this file; that is turned off in
+`next.config.ts` (`agentRules: false` and `experimental.agentUpgrade: false`),
+so they live in their own file instead.
+
 ## System Setup & Tools
 
 - Custom skills are natively managed in `.agents\skills`.
@@ -13,7 +20,7 @@ certificates manager as the worked example feature.
   - On Windows (cmd): Run `mklink /J .claude\skills .agents\skills`
   - On Windows (PowerShell): Run `cmd /c mklink /J .claude\skills .agents\skills`
   - If linking fails due to policy: Copy the files directly from `.agents\skills` to `.claude\skills`.
-- Skills for developers using this repo as a starter: `bootstrap-app` (remove the example and bootstrap their own app), `scaffold-data-access` (build data access layers in `src/lib/<feature>/`), and `scaffold-hosting` (preflight, run, and verify `pnpm scaffold <profile>` or the standalone cache swap). See `docs/USING-AS-A-STARTER.md`.
+- Skills for developers using this repo as a starter: `bootstrap-app` (remove the example and bootstrap their own app), `scaffold-data-access` (build data access layers in `src/lib/<feature>/`), and `scaffold-hosting` (preflight, run, and verify `pnpm scaffold <profile>` or the standalone cache swap, which is deprecated and likely to be removed in a future version). See `docs/USING-AS-A-STARTER.md`.
 
 ## Terminology and Git Model
 
@@ -196,11 +203,13 @@ pre: `uninstall-pre`, post: `uninstall-post`
 **Enhancement — Caching and memoization (`caching`)** —
 pre: `caching-pre`, post: `caching-post`
 
-- Enable Cache Components in `next.config.ts`
+- Enable Cache Components and Partial Prefetching in `next.config.ts`
 - Define the cache lifetime profiles and the caching on/off switch
 - Implement caching in appropriate components/actions
 - Implement Suspense boundaries and fallbacks
 - Memoize various lookups per-request
+- Keep the authorization check dynamic with `io()`
+- Opt the `(root)` dev routes out of instant-navigation validation
 
 **Enhancement — Enable swapping Cache Components for fetch-level caching (`cache-swap`)** — 
 pre: `cache-swap-pre`, post: `cache-swap-post`
@@ -254,7 +263,6 @@ pre: `cloudflare-pre`, post: `cloudflare-post`
 
 - Install the Cloudflare deployment dependencies
 - Build the D1 credentials store driver
-- Swap Cache Components for fetch-level caching
 - Deploy to Cloudflare Workers with OpenNext
 
 **Enhancement — Opt-in Cloudflare deployment scaffolding (`scaffold-cloudflare`)** — 
@@ -316,6 +324,13 @@ pnpm create next-app@<version>
 ```
 
 Where `<version>` is the version the user specified.
+
+Keep `create-next-app`'s defaults, including Cache Components, Partial
+Prefetching, and its default `AGENTS.md`, in the initial commit. The commit
+after it sets `cacheComponents` and `partialPrefetching` to `false` (the
+caching enhancement turns them back on) and stops `next dev` from rewriting
+`AGENTS.md`. The project's own `AGENTS.md` and `AGENTS-Next.md` replace the
+default in the end metadata commit.
 
 After the main install command completes, run `pnpm approve-builds --all` before making the initial commit. An explicit `pnpm install` is not needed; the install command handles it.
 

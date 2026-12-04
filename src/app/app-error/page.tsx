@@ -12,11 +12,7 @@ import { isAppErrorReason } from "@/lib/bc-auth/app-error-reason";
 // ResolvedAppError below wrapped in Suspense — under cacheComponents,
 // awaiting searchParams directly here would make the whole route a
 // blocking, uncached render.
-export default function AppErrorPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default function AppErrorPage({ searchParams }: PageProps<"/app-error">) {
   return (
     <Suspense fallback={<ContentFallback />}>
       <ResolvedAppError searchParams={searchParams} />
@@ -24,11 +20,7 @@ export default function AppErrorPage({
   );
 }
 
-async function ResolvedAppError({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+async function ResolvedAppError({ searchParams }: Pick<PageProps<"/app-error">, "searchParams">) {
   const resolvedSearchParams = await searchParams;
   const rawReason = resolvedSearchParams.reason;
   const reasonString = (Array.isArray(rawReason) ? rawReason[0] : rawReason) ?? null;

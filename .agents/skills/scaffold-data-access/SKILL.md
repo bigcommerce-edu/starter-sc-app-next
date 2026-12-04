@@ -68,7 +68,10 @@ PascalCase, kebab/camel, and constant names and the feature directory.
   inside markers. Anything left unused after the swap is a lint failure on
   the fetch-level target. Give each cached function exactly one
   `apiClient.get` with an options object. See
-  `docs/CACHE-IMPLEMENTATION-SWAP.md`.
+  `docs/CACHE-IMPLEMENTATION-SWAP.md`. The cache swap is **deprecated** and
+  likely to be removed in a future version. Keep following these
+  conventions until it's removed, so the swap keeps working, but don't
+  suggest the swap itself.
 
 ## Steps
 
@@ -186,7 +189,8 @@ mode is needed to exercise them.
 
 ### 5. Register Cached Fetches for the Cache Swap
 
-For every data-access function with a Cache Components block, add a
+The cache swap is deprecated (see "Caching stays swappable" above), but
+while it exists, keep its manifest complete. For every data-access function with a Cache Components block, add a
 `fetchCaching` entry to `scripts/cache-swap/fetch-cache-manifest.json`
 (`file`, `function`, `profile`, `tags`, plus `addImportSpecifiers` for any
 tag identifier the file doesn't already import). Make sure

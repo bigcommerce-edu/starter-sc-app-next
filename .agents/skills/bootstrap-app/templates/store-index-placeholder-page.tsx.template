@@ -9,13 +9,12 @@ function PlaceholderPage() {
   return <Text>This app has no features yet.</Text>;
 }
 
+// Also rendered by the (root) dev alias at /, which has no storeHash segment,
+// so it accepts that route's props too.
 export default function Page({
   params,
   searchParams,
-}: {
-  params: Promise<Record<string, string | string[] | undefined>>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}: PageProps<"/store/[storeHash]"> | PageProps<"/">) {
   return (
     <Suspense fallback={<ContentFallback />}>
       <AuthorizedPage params={params} searchParams={searchParams} pageComponent={PlaceholderPage} />

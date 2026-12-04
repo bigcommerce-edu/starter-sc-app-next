@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// DEPRECATED: the cache swap is deprecated and likely to be removed in a
+// future version.
+//
 // Rehearses the cache swap in a throwaway git worktree, so its real output can
 // be read, linted, and typechecked without touching the developer's tree. The
 // swap writes files before it validates, so this is the only safe way to see
@@ -10,9 +13,8 @@
 // every local secret file — are never copied. node_modules is symlinked from
 // the repo, not reinstalled.
 //
-// Rehearses the swap plus `cacheComponents: false`, not the whole Cloudflare
-// scaffold: the scaffold's other steps add dependencies that aren't installed
-// yet, which would fail the typecheck for reasons unrelated to the swap.
+// Rehearses the swap plus `cacheComponents: false`: what the `cache-swap`
+// profile does when run with --disable-cache-components.
 //
 // Usage (from the repo root):
 //   node .agents/skills/scaffold-hosting/scripts/rehearse.mjs [--keep]

@@ -37,12 +37,19 @@ function buildCredentialsDriverAliases(): Record<string, string> {
 }
 
 const nextConfig: NextConfig = {
+  // Stop `next dev` from writing its agent rules into AGENTS.md. The original
+  // rules are kept in AGENTS-Next.md instead.
+  agentRules: false,
   // Cache Components (PPR). The lifetime profiles each `use cache` boundary
   // selects, and the CACHE_ENABLED switch that turns caching on and off, live
   // in lib/cache/cache-profiles.ts rather than in a `cacheLife` block
   // here — cacheLife accepts an inline profile object, so keeping them in one
   // module avoids splitting the caching configuration across two places.
   cacheComponents: true,
+  // Partial Prefetching: prefetch one reusable App Shell per route rather than
+  // one prefetch per visible link. Next 16.3+ warns when cacheComponents is on
+  // without it, and both become the only behavior in the next major release.
+  partialPrefetching: true,
   turbopack: {
     resolveAlias: buildCredentialsDriverAliases(),
   },
@@ -57,6 +64,9 @@ const nextConfig: NextConfig = {
     styledComponents: true,
   },
   experimental: {
+    // Likewise stops `next dev` from writing its upgrade-reminder block into
+    // AGENTS.md (it defaults to "security").
+    agentUpgrade: false,
     serverActions: {
       allowedOrigins,
     },

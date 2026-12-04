@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { connection } from "next/server";
+import { io } from "next/cache";
 import { getDataMode, resolveApiToken } from "@/lib/bc-api-client/resolve-store-credentials";
 import { getCredentialsStore } from "@/lib/credentials-store/get-credentials-store";
 import { readSession, removeSessionStore } from "@/lib/session/session-cookie";
@@ -40,7 +40,7 @@ export async function isAuthorizedForStore(storeHash: string | undefined): Promi
   // Next's build-time prerender only discovers the dynamic dependency
   // (cookies(), via readSession() below) if it happens to take the
   // MULTITENANT branch.
-  await connection();
+  await io();
 
   if (getDataMode() !== "MULTITENANT") {
     return true;

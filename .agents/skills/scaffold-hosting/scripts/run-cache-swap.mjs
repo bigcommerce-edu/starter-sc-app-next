@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+// DEPRECATED: the cache swap is deprecated and likely to be removed in a
+// future version.
+//
 // Runs only the cache swap (scripts/cache-swap/swap-to-fetch-caching.mjs), for
 // a developer who wants fetch-level caching without a hosting scaffold.
 //
 // The swap itself deliberately leaves `cacheComponents` alone — that flag
 // belongs to whatever makes the swap necessary. With --disable-cache-components
-// this also sets it to false, the same edit the Cloudflare scaffold makes, so
-// the fetch-level implementation is the only one running.
+// this also sets it to false, so the fetch-level implementation is the only
+// one running.
 //
 // Usage (from the repo root):
 //   node .agents/skills/scaffold-hosting/scripts/run-cache-swap.mjs [--disable-cache-components]

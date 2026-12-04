@@ -26,6 +26,10 @@ export interface ApiRequestOptions {
 
   // ONLY pass `cache` options to a fetch if `cacheComponents` is not being 
   // used for the cache implementation! The two are mutually exclusive.
+  //
+  // DEPRECATED, except for `{ profile: CACHE_PROFILE_NONE }`: caching a fetch
+  // under a profile and tags exists for the cache swap, which is deprecated and
+  // likely to be removed in a future version.
   cache?: CacheOptions;
 }
 

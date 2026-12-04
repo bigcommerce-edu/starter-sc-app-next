@@ -432,12 +432,19 @@ resolves, once record ids are known). Mutations call `updateTag` on the
 relevant tags so a change is visible immediately rather than waiting out
 the `cacheLife`.
 
-### Cloudflare Target
+### Fetch-Level Caching
 
-Scaffolding the app for Cloudflare switches it to fetch-level caching and
-sets `cacheComponents` to `false`. That's necessary because Cache Components
-(PPR) corrupts streamed HTML on Cloudflare Workers via
-`@opennextjs/cloudflare`.
+Both hosting targets run Cache Components: Vercel natively, and Cloudflare
+Workers through the pinned version of `@opennextjs/cloudflare`. Neither
+scaffold changes the caching implementation.
+
+The app can still be switched to fetch-level caching, for a host that can't
+run Cache Components or if you'd rather not use it. The cache swap does the
+conversion, and it's a separate, optional step.
+
+> [!WARNING]
+> The cache swap is **deprecated** and likely to be removed in a future
+> version.
 
 In that implementation, data-fetching functions pass a `cache` option to the
 REST client naming a profile and the tags the response should be stored

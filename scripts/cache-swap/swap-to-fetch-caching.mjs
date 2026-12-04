@@ -1,7 +1,11 @@
+// DEPRECATED: the cache swap is deprecated and likely to be removed in a
+// future version. Both hosting targets this app scaffolds (Vercel and
+// Cloudflare Workers) run Cache Components, so no scaffold calls it anymore.
+//
 // Swaps this app's caching from Cache Components (`use cache` boundaries) to
-// fetch-level caching, for deployment targets that can't run PPR. Called by a
-// hosting profile's scaffold (see scripts/cloudflare/scaffold.mjs); not tied to
-// any one target.
+// fetch-level caching, for a host that can't run Cache Components. Run it on
+// its own (see docs/CACHE-IMPLEMENTATION-SWAP.md); it isn't tied to any one
+// target.
 //
 // Two independent halves:
 //
@@ -406,6 +410,8 @@ function findLeftovers(files) {
 // ===== Entry point =====
 
 export function swapToFetchCaching() {
+  log("WARNING: the cache swap is deprecated and likely to be removed in a future version.");
+
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const files = manifest.searchDirs.flatMap((dir) => collectSourceFiles(dir));
 

@@ -203,7 +203,7 @@ import GiftCertsPage from "@/app/store/[storeHash]/gift-certs/page";
 
 // This route exists only for MOCK/STATIC development, when there's no store hash
 // context in the page request.
-export default function Page(props: React.ComponentProps<typeof GiftCertsPage>) {
+export default function Page(props: PageProps<"/gift-certs">) {
   return <GiftCertsPage {...props} />;
 }
 ```
@@ -219,7 +219,11 @@ Every page under `app/store/[storeHash]/` passes its own component to
 `AuthorizedPage` rather than rendering it directly:
 
 ```tsx
-export default function Page(props: PageProps) {
+// Also rendered by the (root) dev alias at /my-feature, so it accepts that
+// route's props too.
+export default function Page(
+  props: PageProps<"/store/[storeHash]/my-feature"> | PageProps<"/my-feature">,
+) {
   return (
     <Suspense fallback={<ContentFallback />}>
       <AuthorizedPage {...props} pageComponent={MyFeaturePage} />
@@ -288,6 +292,8 @@ The `@cache-components-only` markers, and a matching entry in
 swapped to fetch-level caching for hosts that can't run Cache Components.
 If you might deploy to one, follow the checklist in
 [CACHE-IMPLEMENTATION-SWAP.md](./CACHE-IMPLEMENTATION-SWAP.md#checklist-adding-caching-without-breaking-the-swap).
+The cache swap is **deprecated** and likely to be removed in a future
+version, and both of this app's hosting targets run Cache Components.
 
 Data-access functions that might not find a record should return `undefined`
 or throw rather than calling `notFound()` themselves — the same function gets

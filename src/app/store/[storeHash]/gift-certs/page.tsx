@@ -3,13 +3,12 @@ import { GiftCertificatesPage } from "@/components/gift-certs-manager/gift-certi
 import { AuthorizedPage } from "@/components/layout/authorized-page";
 import { ContentFallback } from "@/components/layout/content-fallback";
 
+// Also rendered by the (root) dev alias at /gift-certs, which has no storeHash
+// segment, so it accepts that route's props too.
 export default function Page({
   params,
   searchParams,
-}: {
-  params: Promise<Record<string, string | string[] | undefined>>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}: PageProps<"/store/[storeHash]/gift-certs"> | PageProps<"/gift-certs">) {
   return (
     <Suspense fallback={<ContentFallback />}>
       {/* Content fallback because AuthorizedPage must perform auth check based on session cookie */}

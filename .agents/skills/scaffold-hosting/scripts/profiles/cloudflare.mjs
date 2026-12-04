@@ -33,10 +33,8 @@ function readD1Loader(root) {
   return !source.includes("getCloudflareContext") && source.includes("throw new Error(") ? "core" : "customized";
 }
 
-export function analyze(root, { cacheComponents }) {
+export function analyze(root) {
   const packageJson = readPackageJson(root);
-  const proxy = exists(root, "src/proxy.ts");
-  const middleware = exists(root, "src/middleware.ts");
   const d1Loader = readD1Loader(root);
 
   const files = TEMPLATES.map(({ template, destination }) => {
@@ -65,8 +63,6 @@ export function analyze(root, { cacheComponents }) {
   }));
 
   const steps = {
-    cacheComponentsDisabled: cacheComponents === false,
-    middlewareRenamed: middleware && !proxy,
     d1LoaderInstalled: d1Loader === "cloudflare",
     filesWritten: files.every((file) => file.present),
     dependenciesDeclared: dependencies.every((dependency) => dependency.declared),
@@ -76,8 +72,6 @@ export function analyze(root, { cacheComponents }) {
   return {
     progress: progressOf(steps),
     steps,
-    proxy,
-    middleware,
     d1Loader,
     files,
     dependencies,
@@ -93,10 +87,6 @@ export function analyze(root, { cacheComponents }) {
 export function preflight(state, { item, needsInput }) {
   Object.entries(state.steps).forEach(([step, done]) => item(`${done ? "done   " : "pending"} ${step}`));
 
-  if (state.proxy && state.middleware) {
-    item("Both src/proxy.ts and src/middleware.ts exist — the scaffold keeps middleware.ts and leaves proxy.ts in place; only one should carry the authorization gate.");
-  }
-
   if (state.d1Loader === "customized") {
     item(`${D1_LOADER} differs from both the core stub and the Cloudflare template — the scaffold OVERWRITES it.`);
     needsInput();
@@ -110,10 +100,6 @@ export function preflight(state, { item, needsInput }) {
 export function verify(state, check) {
   for (const [step, done] of Object.entries(state.steps)) {
     check(done ? "PASS" : "FAIL", `Scaffold step ${step}`);
-  }
-
-  if (state.proxy && state.middleware) {
-    check("WARN", "Both src/proxy.ts and src/middleware.ts exist. Only middleware.ts is bundled by OpenNext.");
   }
 
   state.files

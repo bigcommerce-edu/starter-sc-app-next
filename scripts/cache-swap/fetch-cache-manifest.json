@@ -1,7 +1,10 @@
 {
   "//": [
+    "DEPRECATED: the cache swap is deprecated and likely to be removed in a",
+    "future version.",
+    "",
     "Describes the fetch-level caching this app uses in place of Cache Components",
-    "on targets that can't run PPR. Read by swap-to-fetch-caching.mjs \u2014 see",
+    "on hosts that can't run it. Read by swap-to-fetch-caching.mjs \u2014 see",
     "docs/CACHE-IMPLEMENTATION-SWAP.md for the field reference and for how to",
     "register a newly cached fetch.",
     "",

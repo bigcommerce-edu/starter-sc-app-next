@@ -1,9 +1,19 @@
 # Swapping the Caching Implementation
 
+> [!WARNING]
+> **Deprecated.** The cache swap, and everything that supports it (the swap
+> script, its manifest, the `@cache-components-only` markers, and the
+> `scaffold-hosting` skill's `cache-swap` profile), is deprecated and likely to
+> be removed in a future version. Both hosting targets this app scaffolds run
+> Cache Components, so neither needs it. Until it's removed, the conventions
+> below still keep it working.
+
 This app has two caching implementations. The default uses Next's Cache
-Components; hosting targets that can't run it use fetch-level caching instead.
-A scaffolding script converts the app from the first to the second by running
-`scripts/cache-swap/swap-to-fetch-caching.mjs`.
+Components, which both hosting targets it scaffolds (Vercel and Cloudflare
+Workers) can run. Fetch-level caching is an optional alternative, for a host
+that can't run Cache Components or if you'd rather not use it.
+`scripts/cache-swap/swap-to-fetch-caching.mjs` converts the app from the first
+to the second.
 
 This document explains how that conversion works and what you have to keep up
 to date when you change the app's caching. For what the two implementations
@@ -153,8 +163,8 @@ the shared tag, and every mutation has to revalidate it.
 
 ## Running the Swap
 
-Normally a hosting profile's scaffold runs it (see
-[CLOUDFLARE-DEPLOYMENT.md](./CLOUDFLARE-DEPLOYMENT.md)). To run it alone:
+No hosting scaffold runs the swap. Run it yourself when you want fetch-level
+caching:
 
 ```shell
 node --input-type=module -e "import { swapToFetchCaching } from './scripts/cache-swap/swap-to-fetch-caching.mjs'; swapToFetchCaching();"
@@ -164,8 +174,7 @@ It's idempotent: a second run finds no markers, reports that the app is already
 swapped, and changes nothing.
 
 Using an AI coding agent, the `scaffold-hosting` skill can run the swap for
-you, alone or as part of the Cloudflare scaffold. Before anything is written,
-it checks for:
+you, as its `cache-swap` profile. Before anything is written, it checks for:
 
 * Custom caching the swap can't handle
 * A manifest that no longer matches the source
@@ -176,8 +185,9 @@ afterwards.
 
 Two things the cache swap does **not** do:
 
-* Set `cacheComponents: false` in `next.config.ts`. That belongs to the
-  hosting profile, since it's the flag that makes the swap necessary.
+* Set `cacheComponents: false` in `next.config.ts`. Set it yourself
+  afterwards, since no Cache Components boundaries are left to use. The
+  `scaffold-hosting` skill's `cache-swap` profile can set it for you.
 * Convert back. The swap is one-directional — the Cache Components
   implementation is the source of truth, and reversing it would mean
   regenerating the markers and boundaries the manifest can't describe. Use
@@ -279,6 +289,5 @@ follow the guidelines below.
 ## Reference
 
 * [ARCHITECTURE.md](./ARCHITECTURE.md) — what the two implementations are
-* [CLOUDFLARE-DEPLOYMENT.md](./CLOUDFLARE-DEPLOYMENT.md) — the target that uses the swap
 * [Next.js caching with Cache Components](https://nextjs.org/docs/app/getting-started/caching)
 * [Next.js `fetch` caching options](https://nextjs.org/docs/app/api-reference/functions/fetch)

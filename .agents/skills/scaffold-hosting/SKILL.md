@@ -1,6 +1,6 @@
 ---
 name: scaffold-hosting
-description: Scaffold or add appropriate tooling for a hosting provider. Run `pnpm scaffold vercel` or `pnpm scaffold cloudflare` (or only the Cache Components → fetch-level cache swap), after a read-only preflight that detects custom caching the swap can't handle, an already-swapped or half-swapped tree, and mixed caching; then verify the result and walk through next steps. Use when someone wants to deploy to Vercel or Cloudflare Workers, scaffold hosting tooling, prepare the codebase for deployment to a hosting target, run the cache swap, switch to fetch-level caching, or asks why the Cloudflare scaffold or cache swap failed.
+description: Scaffold or add appropriate tooling for a hosting provider. Run `pnpm scaffold vercel` or `pnpm scaffold cloudflare` (or only the deprecated Cache Components → fetch-level cache swap), after a read-only preflight that detects custom caching the swap can't handle, an already-swapped or half-swapped tree, and mixed caching; then verify the result and walk through next steps. Use when someone wants to deploy to Vercel or Cloudflare Workers, scaffold hosting tooling, prepare the codebase for deployment to a hosting target, run the cache swap, switch to fetch-level caching, or asks why the Cloudflare scaffold or cache swap failed.
 ---
 
 # Scaffold Hosting
@@ -9,11 +9,19 @@ Runs a hosting scaffold for one of three profiles, with checks before and after:
 
 | Profile | Runs | Touches source? |
 | --- | --- | --- |
-| `cloudflare` | `pnpm scaffold cloudflare` | Yes: the cache swap, `cacheComponents: false`, `proxy.ts` → `middleware.ts`, the D1 loader |
+| `cloudflare` | `pnpm scaffold cloudflare` | Yes: only the D1 loader. Cache Components and `proxy.ts` stay as they are |
 | `vercel` | `pnpm scaffold vercel` | No: `package.json` scripts and `.env.vercel.example` only |
-| `cache-swap` | Only the cache swap, optionally with `cacheComponents: false` | Yes |
+| `cache-swap` | Only the cache swap, optionally with `cacheComponents: false`. **Deprecated** | Yes |
 
-The Cloudflare scaffold and the standalone swap carry the risk. The swap
+> [!WARNING]
+> The cache swap, and with it the `cache-swap` profile, `rehearse.mjs`,
+> `run-cache-swap.mjs`, and the swap checks in `analyze.mjs`, is
+> **deprecated** and likely to be removed in a future version. Both hosting
+> targets run Cache Components, so neither scaffold needs it. When a user asks
+> for the swap or for fetch-level caching, tell them it's deprecated before
+> running anything, and confirm they still want it.
+
+The standalone swap carries the risk. The swap
 (`scripts/cache-swap/swap-to-fetch-caching.mjs`) rewrites files **before** it
 validates them. A stale manifest entry, or Cache Components code left outside
 markers, makes it throw with the tree half-swapped. Custom caching that's
@@ -63,7 +71,8 @@ edit the skill unprompted.
 | U6 | `updateTag(xTag(...))` with no `companionTags` entry, so listings including that record aren't invalidated under fetch caching. | possible |
 
 Every severity except `info` counts as unswappable and makes the verdict
-`BLOCKED` for `cloudflare` and `cache-swap`.
+`BLOCKED` for `cache-swap`. The `cloudflare` and `vercel` profiles don't run
+the swap, so these findings don't block them.
 
 ## Steps
 
@@ -72,7 +81,7 @@ Every severity except `info` counts as unswappable and makes the verdict
 Skip anything the user already answered. Otherwise ask in a single
 `AskUserQuestion` call:
 
-* **Profile**: one of the names in `scripts/profiles/manifest.json` (currently `cloudflare`, `vercel`, or `cache-swap`).
+* **Profile**: one of the names in `scripts/profiles/manifest.json` (currently `cloudflare`, `vercel`, or `cache-swap`). Label `cache-swap` as deprecated, and don't recommend it.
 * For `cache-swap` only, **also set `cacheComponents: false`**. Recommend
   yes: without it, Cache Components stays on with no boundaries to use.
 
@@ -164,10 +173,11 @@ REST calls, `next.revalidate`, `force-cache`, or `unstable_cache`.
 * **`cloudflare`, existing example files that differ from their templates**:
   the scaffold leaves them as they are. Mention it. Offer to regenerate any of
   them by deleting it before the run, with confirmation.
-* **`vercel` on a non-pristine tree**: fetch-level caching works on Vercel.
+* **`cloudflare` or `vercel` on a non-pristine tree**: fetch-level caching
+  works on both targets, so the scaffold doesn't need Cache Components back.
   But the swap is one-directional, so getting Cache Components back means
-  going through git. Mention any earlier Cloudflare scaffold
-  (`middleware.ts`, the D1 loader) too.
+  going through git. For `vercel`, mention any earlier Cloudflare scaffold
+  (the D1 loader) too.
 * **`vercel`, stale `.env.vercel.example`** (missing keys are listed): the
   scaffold never regenerates it. Offer to delete it and re-run, with
   confirmation.
@@ -239,10 +249,10 @@ If the command throws, the tree is probably half-swapped:
 2. Explain the error. Usually it's a finding the preflight missed, and the
    error message names it.
 3. Ask before restoring. Restore only the profile's `paths` from
-   `scripts/profiles/manifest.json`, e.g. for `cloudflare`:
+   `scripts/profiles/manifest.json`, e.g. for `cache-swap`:
 
    ```shell
-   git restore -- src scripts package.json next.config.ts
+   git restore -- src scripts next.config.ts
    ```
 
    Then delete only the untracked files in the profile's `creates`, after
@@ -302,8 +312,8 @@ Then ask what's next in one `AskUserQuestion`, offering what applies:
 * **Vercel**: work through `docs/VERCEL-DEPLOYMENT.md`: env vars in the
   dashboard, the Postgres integration, and deployment protection for
   branches BigCommerce has to reach.
-* **`cache-swap`**: going forward, cache new reads with the REST client's
-  `cache:` option directly. The markers and manifest only matter on a tree
+* **`cache-swap`**: remind the user that the swap is deprecated. Going
+  forward, cache new reads with the REST client's `cache:` option directly. The markers and manifest only matter on a tree
   that still has Cache Components.
 
 ## Committing Safely

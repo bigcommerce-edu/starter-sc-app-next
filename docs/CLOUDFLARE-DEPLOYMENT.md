@@ -94,30 +94,20 @@ pnpm scaffold cloudflare
 
 This is the only step that changes the app's own code. It:
 
-* **Switches the caching implementation.** Cache Components can't run on
-  Workers, so the app moves to fetch-level caching and `cacheComponents` is set
-  to `false` in `next.config.ts`. See
-  [CACHE-IMPLEMENTATION-SWAP.md](./CACHE-IMPLEMENTATION-SWAP.md) for what that
-  changes and what you have to maintain afterwards.
 * **Installs the Cloudflare D1 loader** over
   `src/lib/credentials-store/d1-driver-loader.ts`. The core version throws,
   because obtaining a D1 binding is Workers-specific; the installed one reads
   it off the Worker env.
-* **Renames `src/proxy.ts` to `src/middleware.ts`**, and its exported function
-  to match. `proxy` is Next 16's current convention, and `middleware` is
-  deprecated, which is why the app ships with `proxy.ts` — but Next only
-  records a middleware entry in `.next/server/middleware-manifest.json` under
-  the `middleware` name. OpenNext reads that manifest to decide whether there
-  is middleware to bundle, so without the rename the authorization gate in
-  that file is silently missing from the deployed Worker. Expect a
-  deprecation warning on every build afterwards; it's the cost of being
-  bundled at all.
 * **Adds `@opennextjs/cloudflare` and `wrangler`** to `package.json`, along
   with the `preview`, `deploy`, `upload`, `cf-typegen`, `d1:migrate`, and
   `d1:migrate:remote` scripts.
 * **Writes `open-next.config.ts`** and four example files:
   `wrangler.jsonc.example`, `.secrets.production.example`,
   `.env.production.local.example`, and `.dev.vars.example`.
+
+The rest of the app runs on Workers unchanged. Caching stays on Cache
+Components (`cacheComponents: true`), and the authorization gate stays in
+`src/proxy.ts`. The pinned version of `@opennextjs/cloudflare` supports both.
 
 After the scaffold, install dependencies:
 
@@ -133,24 +123,15 @@ This step can also be carried out by an AI coding agent, using the
 remaining steps in this guide. The steps above still describe what it does
 and remain the reference for reviewing the results.
 
-The skill is especially worth using if you've added caching of your own
-since starting from this app. The cache swap only handles caching that
-follows the conventions in
-[CACHE-IMPLEMENTATION-SWAP.md](./CACHE-IMPLEMENTATION-SWAP.md#checklist-adding-caching-without-breaking-the-swap),
-and a mismatch is only detected after files have been rewritten, leaving the
-app half-swapped. Before anything is written, the skill checks for:
+Before anything is written, the skill checks for:
 
-* Cache Components code the swap won't remove, such as an unmarked
-  `cacheTag()` or a cached function outside the swap's `searchDirs`
-* cached fetches with no usable entry in
-  `scripts/cache-swap/fetch-cache-manifest.json`, which would silently lose
-  their caching
-* a tree that's already swapped or half-swapped, and fetch-level caching
-  added alongside Cache Components
+* uncommitted changes in the files the scaffold writes to
+* a customized `src/lib/credentials-store/d1-driver-loader.ts`, which the
+  scaffold overwrites
+* example files left over from an earlier run, which the scaffold leaves as
+  they are
 
-It reports what it finds and asks before analyzing or fixing anything. It
-can also rehearse the swap in a temporary git worktree, so you can review the
-result and see it typecheck and lint before your own tree changes.
+It reports what it finds and asks before changing anything.
 
 To use it, invoke it by name (e.g. `/scaffold-hosting` in Claude Code) or
 describe the task, e.g. "scaffold the Cloudflare deployment tooling." It asks
@@ -445,8 +426,8 @@ that migrations ran.
 cookie: it requires HTTPS and a correct `APP_ORIGIN`. Confirm `APP_ORIGIN`
 matches the origin you're actually being served from. If the authorization
 gate seems to be missing entirely rather than rejecting, confirm
-`src/middleware.ts` exists — Next records middleware only under that
-filename, and the scaffold renames `proxy.ts` for exactly that reason.
+`src/proxy.ts` exists and exports `proxy`, and that `@opennextjs/cloudflare`
+is at the version the scaffold pins. Older versions didn't bundle `proxy.ts`.
 
 **Pages render but nothing is ever cached.** Confirm `CACHE_ENABLED` is
 `TRUE` and that the cache bindings in `wrangler.jsonc` still use their
@@ -529,8 +510,9 @@ credential and belongs in `.secrets.production`, not in `wrangler.jsonc`.
 
 ## Reference
 
-* [CACHE-IMPLEMENTATION-SWAP.md](./CACHE-IMPLEMENTATION-SWAP.md) — how the
-  caching implementation is switched, and what to maintain afterwards
+* [CACHE-IMPLEMENTATION-SWAP.md](./CACHE-IMPLEMENTATION-SWAP.md) — switching
+  to fetch-level caching, if you'd rather not use Cache Components
+  (deprecated)
 * [VERCEL-DEPLOYMENT.md](./VERCEL-DEPLOYMENT.md) — the same walkthrough for
   the Vercel target
 * [OpenNext Cloudflare caching docs](https://opennext.js.org/cloudflare/caching)

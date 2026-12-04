@@ -230,7 +230,8 @@ don't do them unprompted:
   page, a `(root)` alias per route, and `isAuthorizedForStore` in every
   Server Action. See "Patterns to Follow" in
   `docs/USING-AS-A-STARTER.md`.
-* **Cache swap**: register each new cached fetch in
+* **Cache swap** (deprecated, likely to be removed in a future version):
+  until it's removed, register each new cached fetch in
   `scripts/cache-swap/fetch-cache-manifest.json`, and add any new directory
   with `@cache-components-only` markers to its `searchDirs`. See
   `docs/CACHE-IMPLEMENTATION-SWAP.md`. The `scaffold-hosting` skill
